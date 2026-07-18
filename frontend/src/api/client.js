@@ -31,6 +31,28 @@ export const getAllReviews = () => api.get('/feed/all').then((r) => r.data);
 export const getRecommendations = () => api.get('/feed/recommendations').then((r) => r.data);
 export const getLikedByFollowed = () => api.get('/feed/liked-by-followed').then((r) => r.data);
 
+// ML recommendations (semantic + optional re-rank)
+// reRank: 'cross-encoder' | 'linear' | 'learned' | undefined
+export const getMLRecommendations = ({ isbn, text, k = 12, reRank, alpha, beta, gamma } = {}) => {
+  const params = {};
+  if (isbn) params.isbn = isbn;
+  if (text) params.text = text;
+  if (k) params.k = k;
+  if (reRank) params.reRank = reRank;
+  if (alpha !== undefined) params.alpha = alpha;
+  if (beta !== undefined) params.beta = beta;
+  if (gamma !== undefined) params.gamma = gamma;
+  return api.get('/feed/recommendations/ml', { params }).then((r) => r.data);
+};
+
+// LightFM collaborative-filtering recommendations (requires model artefact)
+export const getCFRecommendations = ({ userId, k = 12 }) =>
+  api.get('/feed/recommendations/cf', { params: { userId, k } }).then((r) => r.data);
+
+// Neo4j GDS graph-based recommendations
+export const getGraphRecommendations = ({ isbn, strategy = 'knn', k = 12 }) =>
+  api.get('/feed/recommendations/graph', { params: { isbn, strategy, k } }).then((r) => r.data);
+
 // Books
 export const getBooks = () => api.get('/books').then((r) => r.data);
 export const getBook = (isbn) => api.get(`/books/${isbn}`).then((r) => r.data);
